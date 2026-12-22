@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion, HTMLMotionProps } from "framer-motion";
+import { motion, HTMLMotionProps, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export interface ScrollRevealProps extends HTMLMotionProps<"div"> {
@@ -18,12 +18,14 @@ export function ScrollReveal({
   children,
   direction = "up",
   delay = 0,
-  duration = 0.5,
-  distance = 30,
+  duration = 0.6,
+  distance = 24,
   className,
   viewportOnce = true,
   ...props
 }: ScrollRevealProps) {
+  const shouldReduceMotion = useReducedMotion();
+
   const getInitialPosition = () => {
     switch (direction) {
       case "up":
@@ -58,13 +60,13 @@ export function ScrollReveal({
 
   return (
     <motion.div
-      initial={getInitialPosition()}
+      initial={shouldReduceMotion ? false : getInitialPosition()}
       whileInView={getAnimatePosition()}
       viewport={{ once: viewportOnce, margin: "-40px" }}
       transition={{
-        duration,
-        delay,
-        ease: [0.21, 0.47, 0.32, 0.98],
+        duration: shouldReduceMotion ? 0 : duration,
+        delay: shouldReduceMotion ? 0 : delay,
+        ease: [0.16, 1, 0.3, 1],
       }}
       className={cn(className)}
       {...props}
